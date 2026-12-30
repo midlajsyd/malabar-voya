@@ -1,30 +1,35 @@
 # Malabar Voyages 🌴
 
-A responsive travel agency website concept for a company that plans handcrafted trips across Kerala, India, and the world, from backwater houseboat cruises and Munnar tea gardens to international destinations like Bali.
+A responsive travel agency website concept for handcrafted trips across Kerala, India, and destinations around the world.
 
-Built as my frontend project for the Python Full Stack Development course at Techolas, Kochi.
+## React version
+
+The project has a React + Django version on the [`react` branch](https://github.com/midlajsyd/malabar-voya/tree/react). It uses React 19, Vite, and Django. See the [React branch README](https://github.com/midlajsyd/malabar-voya/blob/react/README.md) for setup instructions and API details.
+
+## Static website
+
+The `main` branch contains the original responsive multi-page website, built as a frontend project for the Python Full Stack Development course at Techolas, Kochi.
 
 **🔗 Live site:** https://midlajsyd.github.io/malabar-voya/
 
 ![Malabar Voyages home page](screenshot.png)
 
-## Features
+### Features
 
-- Responsive multi-page website for mobile and desktop
+- Responsive pages for mobile and desktop
 - Home, About, Destinations, Packages, Gallery, Testimonials, FAQ and Contact pages
-- Kerala destinations such as Munnar and Alleppey
-- India-wide and international destinations
+- Kerala, India-wide and international destinations
 - Package cards with pricing and trip duration
-- Customer testimonials section
-- Login / booking page
+- Customer testimonials
+- Login and booking page
 
-## Built With
+### Built with
 
 - HTML
 - CSS
 - Bootstrap
 
-## Run Locally
+### Run locally
 
 ```bash
 git clone https://github.com/midlajsyd/malabar-voya.git
@@ -32,7 +37,7 @@ git clone https://github.com/midlajsyd/malabar-voya.git
 
 Open `index.html` in your browser.
 
-## What I Learned
+## What I learned
 
 - Planning and building a multi-page website from scratch
 - Making layouts responsive with Bootstrap
@@ -40,7 +45,7 @@ Open `index.html` in your browser.
 
 ## Author
 
-**Syd (Sayyid Midlaj)**
+**Syd (Sayyid Midlaj)**  
 GitHub: [@midlajsyd](https://github.com/midlajsyd)
 
 Open to internship and junior frontend developer opportunities.
