@@ -1,46 +1,30 @@
-# Malabar Voyages 🌴
+# Malabar Voyages React + Django
 
-A responsive travel agency website concept for a company that plans handcrafted trips across Kerala, India, and the world, from backwater houseboat cruises and Munnar tea gardens to international destinations like Bali.
+## Free local setup
 
-Built as my frontend project for the Python Full Stack Development course at Techolas, Kochi.
+From the project folder in PowerShell:
 
-**🔗 Live site:** https://midlajsyd.github.io/malabar-voya/
-
-![Malabar Voyages home page](screenshot.png)
-
-## Features
-
-- Responsive multi-page website for mobile and desktop
-- Home, About, Destinations, Packages, Gallery, Testimonials, FAQ and Contact pages
-- Kerala destinations such as Munnar and Alleppey
-- India-wide and international destinations
-- Package cards with pricing and trip duration
-- Customer testimonials section
-- Login / booking page
-
-## Built With
-
-- HTML
-- CSS
-- Bootstrap
-
-## Run Locally
-
-```bash
-git clone https://github.com/midlajsyd/malabar-voya.git
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+py manage.py migrate --run-syncdb
+py manage.py runserver
 ```
 
-Open `index.html` in your browser.
+Keep that terminal open. In a second PowerShell window, start the React website:
 
-## What I Learned
+```powershell
+npm install
+npm run dev
+```
 
-- Planning and building a multi-page website from scratch
-- Making layouts responsive with Bootstrap
-- Presenting and explaining my own project
+Django runs at `http://127.0.0.1:8000`; Vite prints the website address.
 
-## Author
+## Free API features
 
-**Syd (Sayyid Midlaj)**
-GitHub: [@midlajsyd](https://github.com/midlajsyd)
+- `GET /api/health/` checks the backend.
+- `POST /api/bookings/` stores booking enquiries in a local SQLite database.
+- `POST /api/chat/` searches the built-in package and FAQ knowledge and returns the matching information. It needs no paid AI service or API key.
 
-Open to internship and junior frontend developer opportunities.
+The chat is retrieval based: it returns relevant saved information instead of generating new wording with an AI model. The React booking form and chatbot interface still need to be connected to the API.
