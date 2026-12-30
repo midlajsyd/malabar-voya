@@ -126,20 +126,29 @@ async function loadOriginalScripts(scripts) {
 }
 
 function connectBookingForm() {
-  if (import.meta.env.PROD) return; // live site: use Formspree
-  const form = document.querySelector('form[action*="formspree"]');
+  var form = document.querySelector('form[action*="formspree"]');
   if (!form) return;
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const values = Object.fromEntries(new FormData(form).entries());
-    const button = form.querySelector('button[type="submit"]');
-    if (button) { button.disabled = true; button.dataset.originalText = button.textContent; button.textContent = "Sending…"; }
-    try {
-      const response = await fetch("/api/bookings/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: values.name, email: values.email, phone: values.phone, package: values.package || values.destination || "Custom trip", travel_date: values.travel_date, travellers: values.travellers || 1, message: values.message }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not send enquiry.");
-      form.innerHTML = '<p role="status">Thanks! Your enquiry was received. Our team will contact you.</p>';
-    } catch (error) { window.alert(error.message + " Make sure the Django server is running."); if (button) { button.disabled = false; button.textContent = button.dataset.originalText; } }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault(); // stay on our site
+
+    var button = form.querySelector('button[type="submit"]');
+    if (button) button.disabled = true; // stop double clicks
+
+    // send the form to Formspree in the background
+    fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { Accept: "application/json" }
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error("Send failed");
+        form.innerHTML = '<p role="status">Thanks! Your enquiry was received.</p>';
+      })
+      .catch(function () {
+        window.alert("Could not send. Please try again.");
+        if (button) button.disabled = false;
+      });
   });
 }
 
