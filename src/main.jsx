@@ -46,26 +46,6 @@ function enableGalleryLightbox() {
   document.body.appendChild(overlay);
 }
 
-function enableGalleryFilters() {
-  const sections = [...document.querySelectorAll(".slider[id]")];
-  if (!sections.length) return;
-  const bar = document.createElement("nav");
-  bar.className = "gallery-filter-bar";
-  bar.setAttribute("aria-label", "Filter gallery by region");
-  bar.innerHTML = '<button type="button" data-gallery-region="all" aria-pressed="true">All</button><button type="button" data-gallery-region="kerala" aria-pressed="false">Kerala</button><button type="button" data-gallery-region="india" aria-pressed="false">India</button><button type="button" data-gallery-region="world" aria-pressed="false">International</button>';
-  sections[0].parentElement.insertBefore(bar, sections[0]);
-  bar.addEventListener("click", event => {
-    const button = event.target.closest("button[data-gallery-region]");
-    if (!button) return;
-    const selected = button.dataset.galleryRegion;
-    bar.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-    sections.forEach(section => { section.hidden = selected !== "all" && section.id !== selected; });
-  });
-  const style = document.createElement("style");
-  style.textContent = `.gallery-filter-bar{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:24px auto;padding:0 16px}.gallery-filter-bar button{min-height:44px;padding:9px 18px;border:1px solid #d4a24c;border-radius:999px;background:#fff;color:#17451e;font:inherit;font-weight:700}.gallery-filter-bar button[aria-pressed=true],.gallery-filter-bar button:hover{background:#0b5313;color:#fff}`;
-  document.head.appendChild(style);
-}
-
 function improveBookingForm() {
   const form = document.querySelector('form[action*="formspree"]');
   if (!form) return;
@@ -192,7 +172,6 @@ async function start() {
   connectBookingForm();
   if (!import.meta.env.PROD) addChatWidget(); // local only
   if (pageName === "gellary") {
-    enableGalleryFilters();
     enableGalleryLightbox();
   } else if (pageName === "about") {
     enableAboutMotion();
