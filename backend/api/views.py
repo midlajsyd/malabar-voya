@@ -463,7 +463,24 @@ KNOWLEDGE = [
 ]
 
 def retrieve(query, limit=3):
-    terms = set(re.findall(r"[a-z0-9]+", query.lower()))
+    aliases = {
+        "munnar": ["മുന്നാർ", "munnar"], "wayanad": ["വയനാട്", "wayanad"],
+        "kerala": ["കേരള", "കേരളം", "kerala"], "bali": ["ബാലി", "bali"],
+        "maldives": ["മാലിദ്വീപ്", "മാൽഡീവ്സ്", "maldives"], "goa": ["ഗോവ", "goa"],
+        "kashmir": ["കാശ്മീർ", "കശ്മീർ", "kashmir"], "dubai": ["ദുബായ്", "dubai"],
+        "package": ["പാക്കേജ്", "പാക്കേജുകൾ", "package", "packages"],
+        "price": ["വില", "ചെലവ്", "rate", "cost", "price"],
+        "include": ["ഉൾപ്പെടും", "ഉൾപ്പെടുത്തിയ", "included", "includes"],
+        "booking": ["ബുക്ക്", "ബുക്കിംഗ്", "book", "booking"],
+        "days": ["ദിവസം", "ദിവസങ്ങൾ", "days", "duration"],
+        "visa": ["വിസ", "visa"], "food": ["ഭക്ഷണം", "food", "meals"],
+        "discount": ["കിഴിവ്", "കൂപ്പൺ", "coupon", "discount"],
+    }
+    normalized_query = query.lower()
+    for english, words in aliases.items():
+        if any(word in normalized_query for word in words):
+            normalized_query += f" {english}"
+    terms = set(re.findall(r"[a-z0-9]+", normalized_query))
     ranked = []
     for doc in KNOWLEDGE:
         words = set(re.findall(r"[a-z0-9]+", (doc["title"] + " " + doc["text"]).lower()))
