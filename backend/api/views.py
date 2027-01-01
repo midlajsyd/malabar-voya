@@ -504,19 +504,22 @@ def rag_chat(request):
         return JsonResponse({"error": "Please enter a question."}, status=400)
     normalized = question.lower().strip()
     page_routes = {
-        "gallery": ("/gellary", "Opening the gallery for you."),
-        "gellary": ("/gellary", "Opening the gallery for you."),
-        "packages": ("/packages", "Opening our travel packages."),
-        "destinations": ("/destinations", "Opening our destinations."),
-        "contact": ("/contact", "Opening our contact page."),
-        "about": ("/about", "Opening our About Us page."),
-        "home": ("/", "Taking you to the homepage."),
+        "gallery": (("gallery", "gellary", "photos", "pictures", "ഗാലറി", "ഫോട്ടോ"), "/gellary", "Opening the gallery for you."),
+        "packages": (("package", "packages", "trip", "പാക്കേജ്", "യാത്രാ പാക്കേജ്"), "/packages", "Opening our travel packages."),
+        "destinations": (("destination", "destinations", "places", "സ്ഥലം", "സ്ഥലങ്ങൾ", "ഡെസ്റ്റിനേഷൻ"), "/destinations", "Opening our destinations."),
+        "contact": (("contact", "support", "team", "ബന്ധപ്പെടുക", "കോൺടാക്ട്"), "/contact", "Opening our contact page."),
+        "about": (("about", "company", "ഞങ്ങളെക്കുറിച്ച്", "ഞങ്ങളുടെ കമ്പനി"), "/about", "Opening our About Us page."),
+        "home": (("home", "homepage", "ഹോം", "മുഖപ്പേജ്"), "/", "Taking you to the homepage."),
+        "account": (("account", "login", "sign in", "register", "profile", "അക്കൗണ്ട്", "ലോഗിൻ"), "/account", "Opening your account page."),
+        "payment": (("payment", "pay", "checkout", "പേയ്മെന്റ്", "പണമടയ്ക്ക", "പണം അടയ്ക്ക"), "/packages", "To pay, first choose a package, sign in, and request a trip. Then you can open the Stripe test checkout."),
     }
     if any(phrase in normalized for phrase in ("who are you", "about us", "about your company", "your company", "നിങ്ങളെക്കുറിച്ച്", "നിങ്ങളുടെ കമ്പനി", "ആരാണ് നിങ്ങൾ")):
         return JsonResponse({"answer": "Malabar Voyages is a travel company based in Kochi, Kerala. We offer planned journeys across Kerala, India, and international destinations, with local guidance and custom trip options. Visit our About Us page to learn more.", "navigate_to": "/about", "sources": ["/about"]})
-    for keyword, (url, message) in page_routes.items():
-        if any(phrase in normalized for phrase in (f"open {keyword}", f"go to {keyword}", f"show {keyword}", f"take me to {keyword}", f"{keyword} page", f"{keyword} കാണിക്ക", f"{keyword} തുറക്ക", f"{keyword} ലേക്ക്")):
-            return JsonResponse({"answer": message, "navigate_to": url, "sources": [url]})
+    navigation_request = any(phrase in normalized for phrase in ("open", "go to", "show", "take me", "navigate", "move to", "തുറക്ക", "കാണിക്ക", "പോകൂ", "കൊണ്ടുപോ"))
+    if navigation_request:
+        for keywords, url, message in page_routes.values():
+            if any(keyword in normalized for keyword in keywords):
+                return JsonResponse({"answer": message, "navigate_to": url, "sources": [url]})
     greeting_words = {"hi", "hello", "hey", "good morning", "good afternoon", "good evening", "ഹായ്", "ഹലോ", "നമസ്കാരം", "സുഖമാണോ"}
     if normalized in greeting_words or (len(normalized.split()) <= 3 and any(word in normalized for word in ("ഹായ്", "ഹലോ", "നമസ്കാരം"))):
         answer = "നമസ്കാരം! Malabar Voyages-ലേക്ക് സ്വാഗതം. കേരളം, ഇന്ത്യ, വിദേശ യാത്രാ പാക്കേജുകൾ, വില, യാത്രാ ദിവസങ്ങൾ, ഉൾപ്പെടുന്ന സൗകര്യങ്ങൾ, ബുക്കിംഗ് എന്നിവയെക്കുറിച്ച് മലയാളത്തിലോ English-ലോ ചോദിക്കാം."
