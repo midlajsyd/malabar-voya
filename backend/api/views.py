@@ -502,9 +502,25 @@ def rag_chat(request):
     question = str(data.get("message", "")).strip()[:1200]
     if not question:
         return JsonResponse({"error": "Please enter a question."}, status=400)
+    normalized = question.lower().strip()
+    greeting_words = {"hi", "hello", "hey", "good morning", "good afternoon", "good evening", "ഹായ്", "ഹലോ", "നമസ്കാരം", "സുഖമാണോ"}
+    if normalized in greeting_words or (len(normalized.split()) <= 3 and any(word in normalized for word in ("ഹായ്", "ഹലോ", "നമസ്കാരം"))):
+        answer = "നമസ്കാരം! Malabar Voyages-ലേക്ക് സ്വാഗതം. കേരളം, ഇന്ത്യ, വിദേശ യാത്രാ പാക്കേജുകൾ, വില, യാത്രാ ദിവസങ്ങൾ, ഉൾപ്പെടുന്ന സൗകര്യങ്ങൾ, ബുക്കിംഗ് എന്നിവയെക്കുറിച്ച് മലയാളത്തിലോ English-ലോ ചോദിക്കാം."
+        if re.search(r"[a-z]", normalized) and not re.search(r"[\u0D00-\u0D7F]", normalized):
+            answer = "Hello! Welcome to Malabar Voyages. Ask me in English or Malayalam about Kerala, India, and international packages, prices, trip length, inclusions, or booking."
+        return JsonResponse({"answer": answer, "sources": ["/packages"]})
     docs = retrieve(question)
     if not docs:
-        return JsonResponse({"answer": "I couldn't find that in our trip information. Please ask our team on the contact page.", "sources": []})
-    # Free retrieval-based response: return the matching knowledge snippets directly.
-    answer = "\n\n".join(f"{doc['title']}: {doc['text']}" for doc in docs)
+        if re.search(r"[\u0D00-\u0D7F]", question):
+            answer = "ക്ഷമിക്കണം, ഈ വിവരമിപ്പോൾ ഞങ്ങളുടെ യാത്രാ വിവരങ്ങളിൽ കണ്ടെത്താനായില്ല. യാത്രാ തീയതി, ആളുകളുടെ എണ്ണം, ഇഷ്ടമുള്ള സ്ഥലം എന്നിവ പറഞ്ഞാൽ ലഭ്യമായ പാക്കേജുകൾ നോക്കാൻ സഹായിക്കാം. അല്ലെങ്കിൽ Contact പേജിലൂടെ ഞങ്ങളുടെ ടീമിനോട് ചോദിക്കൂ."
+        else:
+            answer = "Sorry, I couldn't find that detail in our current trip information. If you share your destination, travel dates, and group size, I can look for a suitable listed package. You can also contact our team for help."
+        return JsonResponse({"answer": answer, "sources": ["/contact"]})
+    wants_plan = any(word in normalized for word in ("plan", "itinerary", "schedule", "route", "പ്ലാൻ", "പ്ലാന്", "യാത്രാ പദ്ധതി", "യാത്ര പ്ലാൻ", "ദിവസത്തെ യാത്ര"))
+    if wants_plan and len(docs) == 1 and docs[0]["url"].startswith("/package/"):
+        answer = f"Here is a simple draft based on the listed package: {docs[0]['title']}.\n\n{docs[0]['text']}\n\nUse the package page to review its itinerary and inclusions. This is a starting plan; please confirm dates and availability with our team."
+        if re.search(r"[\u0D00-\u0D7F]", question):
+            answer = f"ഈ പാക്കേജിൽ നൽകിയ വിവരങ്ങൾ അടിസ്ഥാനമാക്കിയുള്ള ഒരു ലളിതമായ യാത്രാ രൂപരേഖ: {docs[0]['title']}\n\n{docs[0]['text']}\n\nപാക്കേജ് പേജിൽ ദിവസേനയുള്ള യാത്രാവിവരവും ഉൾപ്പെടുന്ന സൗകര്യങ്ങളും നോക്കാം. തീയതിയും ലഭ്യതയും ഞങ്ങളുടെ ടീമുമായി ഉറപ്പാക്കണം."
+    else:
+        answer = "\n\n".join(f"{doc['title']}: {doc['text']}" for doc in docs)
     return JsonResponse({"answer": answer, "sources": [doc["url"] for doc in docs]})
