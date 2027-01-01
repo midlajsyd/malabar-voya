@@ -503,6 +503,20 @@ def rag_chat(request):
     if not question:
         return JsonResponse({"error": "Please enter a question."}, status=400)
     normalized = question.lower().strip()
+    page_routes = {
+        "gallery": ("/gellary", "Opening the gallery for you."),
+        "gellary": ("/gellary", "Opening the gallery for you."),
+        "packages": ("/packages", "Opening our travel packages."),
+        "destinations": ("/destinations", "Opening our destinations."),
+        "contact": ("/contact", "Opening our contact page."),
+        "about": ("/about", "Opening our About Us page."),
+        "home": ("/", "Taking you to the homepage."),
+    }
+    if any(phrase in normalized for phrase in ("who are you", "about us", "about your company", "your company", "നിങ്ങളെക്കുറിച്ച്", "നിങ്ങളുടെ കമ്പനി", "ആരാണ് നിങ്ങൾ")):
+        return JsonResponse({"answer": "Malabar Voyages is a travel company based in Kochi, Kerala. We offer planned journeys across Kerala, India, and international destinations, with local guidance and custom trip options. Visit our About Us page to learn more.", "navigate_to": "/about", "sources": ["/about"]})
+    for keyword, (url, message) in page_routes.items():
+        if any(phrase in normalized for phrase in (f"open {keyword}", f"go to {keyword}", f"show {keyword}", f"take me to {keyword}", f"{keyword} page", f"{keyword} കാണിക്ക", f"{keyword} തുറക്ക", f"{keyword} ലേക്ക്")):
+            return JsonResponse({"answer": message, "navigate_to": url, "sources": [url]})
     greeting_words = {"hi", "hello", "hey", "good morning", "good afternoon", "good evening", "ഹായ്", "ഹലോ", "നമസ്കാരം", "സുഖമാണോ"}
     if normalized in greeting_words or (len(normalized.split()) <= 3 and any(word in normalized for word in ("ഹായ്", "ഹലോ", "നമസ്കാരം"))):
         answer = "നമസ്കാരം! Malabar Voyages-ലേക്ക് സ്വാഗതം. കേരളം, ഇന്ത്യ, വിദേശ യാത്രാ പാക്കേജുകൾ, വില, യാത്രാ ദിവസങ്ങൾ, ഉൾപ്പെടുന്ന സൗകര്യങ്ങൾ, ബുക്കിംഗ് എന്നിവയെക്കുറിച്ച് മലയാളത്തിലോ English-ലോ ചോദിക്കാം."
@@ -514,7 +528,7 @@ def rag_chat(request):
         if re.search(r"[\u0D00-\u0D7F]", question):
             answer = "ക്ഷമിക്കണം, ഈ വിവരമിപ്പോൾ ഞങ്ങളുടെ യാത്രാ വിവരങ്ങളിൽ കണ്ടെത്താനായില്ല. യാത്രാ തീയതി, ആളുകളുടെ എണ്ണം, ഇഷ്ടമുള്ള സ്ഥലം എന്നിവ പറഞ്ഞാൽ ലഭ്യമായ പാക്കേജുകൾ നോക്കാൻ സഹായിക്കാം. അല്ലെങ്കിൽ Contact പേജിലൂടെ ഞങ്ങളുടെ ടീമിനോട് ചോദിക്കൂ."
         else:
-            answer = "Sorry, I couldn't find that detail in our current trip information. If you share your destination, travel dates, and group size, I can look for a suitable listed package. You can also contact our team for help."
+            answer = "Sorry, I’m here to help with Malabar Voyages, our destinations, packages, and trip planning. I don’t have reliable information about that topic. Tell me where you’d like to travel, your dates, or what kind of trip you prefer, and I’ll help you find a suitable package."
         return JsonResponse({"answer": answer, "sources": ["/contact"]})
     wants_plan = any(word in normalized for word in ("plan", "itinerary", "schedule", "route", "പ്ലാൻ", "പ്ലാന്", "യാത്രാ പദ്ധതി", "യാത്ര പ്ലാൻ", "ദിവസത്തെ യാത്ര"))
     if wants_plan and len(docs) == 1 and docs[0]["url"].startswith("/package/"):
