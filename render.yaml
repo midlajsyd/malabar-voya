@@ -1,0 +1,27 @@
+databases:
+  - name: malabar-voyages-db
+    plan: free
+    databaseName: malabar_voyages
+    user: malabar_voyages
+
+services:
+  - type: web
+    name: malabar-voyages-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
+    startCommand: gunicorn config.wsgi:application --chdir backend
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHONPATH
+        value: backend
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: malabar-voyages-api.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: malabar-voyages-db
+          property: connectionString
