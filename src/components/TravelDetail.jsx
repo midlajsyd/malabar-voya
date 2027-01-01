@@ -109,7 +109,7 @@ export function PackageDetail({ slug }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/packages/${encodeURIComponent(slug)}/`)
+    apiFetch(`/api/packages/${encodeURIComponent(slug)}/`)
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Could not load this package.");
@@ -130,7 +130,7 @@ export function PackageDetail({ slug }) {
     const access = sessionStorage.getItem("malabar_access_token");
     if (!access) return;
     let cancelled = false;
-    fetch("/api/wishlist/", { headers: { Authorization: `Bearer ${access}` } })
+    apiFetch("/api/wishlist/", { headers: { Authorization: `Bearer ${access}` } })
       .then((response) => response.ok ? response.json() : null)
       .then((data) => {
         if (!cancelled && data) setIsSaved(data.results.some((item) => item.slug === trip.slug));
@@ -149,8 +149,8 @@ export function PackageDetail({ slug }) {
     setWishlistMessage("");
     try {
       const response = isSaved
-        ? await fetch(`/api/wishlist/${encodeURIComponent(trip.slug)}/`, { method: "DELETE", headers: { Authorization: `Bearer ${access}` } })
-        : await fetch("/api/wishlist/", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${access}` }, body: JSON.stringify({ package_slug: trip.slug }) });
+        ? await apiFetch(`/api/wishlist/${encodeURIComponent(trip.slug)}/`, { method: "DELETE", headers: { Authorization: `Bearer ${access}` } })
+        : await apiFetch("/api/wishlist/", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${access}` }, body: JSON.stringify({ package_slug: trip.slug }) });
       const data = response.status === 204 ? {} : await response.json();
       if (!response.ok) throw new Error(data.detail || data.error || "Could not update your saved packages.");
       setIsSaved(!isSaved);
@@ -167,7 +167,7 @@ export function PackageDetail({ slug }) {
     setQuoteError("");
     setQuote(null);
     try {
-      const response = await fetch("/api/pricing/quote/", {
+      const response = await apiFetch("/api/pricing/quote/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ package_slug: trip.slug, guests: Number(guests), departure_hub: departureHub, coupon_code: couponCode }),
@@ -191,7 +191,7 @@ export function PackageDetail({ slug }) {
     setBookingLoading(true);
     setBookingError("");
     try {
-      const response = await fetch("/api/bookings/create/", {
+      const response = await apiFetch("/api/bookings/create/", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${access}` },
         body: JSON.stringify({ package_slug: trip.slug, guests: Number(guests), departure_hub: departureHub, travel_date: travelDate || null, coupon_code: couponCode }),
@@ -212,7 +212,7 @@ export function PackageDetail({ slug }) {
     setPaymentBusy(true);
     setBookingError("");
     try {
-      const orderResponse = await fetch(`/api/bookings/${booking.id}/stripe-checkout/`, {
+      const orderResponse = await apiFetch(`/api/bookings/${booking.id}/stripe-checkout/`, {
         method: "POST", headers: { Authorization: `Bearer ${access}` },
       });
       const order = await orderResponse.json();
@@ -308,3 +308,4 @@ export function PackageDetail({ slug }) {
     <DetailFooter/>
   </>;
 }
+import { apiFetch } from "../lib/api";

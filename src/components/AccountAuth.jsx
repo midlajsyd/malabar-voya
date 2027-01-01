@@ -16,7 +16,7 @@ async function readJson(response) {
 }
 
 async function loadUser(accessToken) {
-  const response = await fetch("/api/auth/me/", {
+  const response = await apiFetch("/api/auth/me/", {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   return readJson(response);
@@ -25,7 +25,7 @@ async function loadUser(accessToken) {
 async function refreshAccessToken() {
   const refresh = sessionStorage.getItem(REFRESH_KEY);
   if (!refresh) throw new Error("Your session has expired. Please sign in again.");
-  const response = await fetch("/api/auth/token/refresh/", {
+  const response = await apiFetch("/api/auth/token/refresh/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refresh }),
@@ -77,7 +77,7 @@ export default function AccountAuth() {
     if (!user) { setSavedPackages([]); return; }
     const access = sessionStorage.getItem(ACCESS_KEY);
     let cancelled = false;
-    fetch("/api/wishlist/", { headers: { Authorization: `Bearer ${access}` } })
+    apiFetch("/api/wishlist/", { headers: { Authorization: `Bearer ${access}` } })
       .then((response) => readJson(response))
       .then((data) => { if (!cancelled) setSavedPackages(data.results || []); })
       .catch(() => { if (!cancelled) setSavedPackages([]); });
@@ -88,7 +88,7 @@ export default function AccountAuth() {
     if (!user) { setBookings([]); return; }
     const access = sessionStorage.getItem(ACCESS_KEY);
     let cancelled = false;
-    fetch("/api/bookings/mine/", { headers: { Authorization: `Bearer ${access}` } })
+    apiFetch("/api/bookings/mine/", { headers: { Authorization: `Bearer ${access}` } })
       .then((response) => readJson(response))
       .then((data) => { if (!cancelled) setBookings(data.results || []); })
       .catch(() => { if (!cancelled) setBookings([]); });
@@ -110,12 +110,12 @@ export default function AccountAuth() {
     async function confirmStripePayment() {
       const access = sessionStorage.getItem(ACCESS_KEY);
       try {
-        const result = await readJson(await fetch(`/api/payments/stripe/confirm/?session_id=${encodeURIComponent(sessionId)}`, {
+        const result = await readJson(await apiFetch(`/api/payments/stripe/confirm/?session_id=${encodeURIComponent(sessionId)}`, {
           headers: { Authorization: `Bearer ${access}` },
         }));
         if (!cancelled) {
           setMessage(result.status === "paid" ? "Stripe test payment succeeded. Your booking is marked paid." : "Payment status checked.");
-          const bookingData = await readJson(await fetch("/api/bookings/mine/", { headers: { Authorization: `Bearer ${access}` } }));
+          const bookingData = await readJson(await apiFetch("/api/bookings/mine/", { headers: { Authorization: `Bearer ${access}` } }));
           setBookings(bookingData.results || []);
         }
       } catch (error) {
@@ -138,13 +138,13 @@ export default function AccountAuth() {
     setIsError(false);
     try {
       if (mode === "register") {
-        await readJson(await fetch("/api/auth/register/", {
+        await readJson(await apiFetch("/api/auth/register/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, email, password }),
         }));
       }
-      const tokens = await readJson(await fetch("/api/auth/token/", {
+      const tokens = await readJson(await apiFetch("/api/auth/token/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -209,3 +209,4 @@ export default function AccountAuth() {
     </main>
   );
 }
+import { apiFetch } from "../lib/api";

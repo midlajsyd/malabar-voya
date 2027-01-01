@@ -26,7 +26,7 @@ export default function PackageCards({ query, category, minPrice, maxPrice, dura
 
     setLoading(true);
     setLoadFailed(false);
-    fetch("/api/packages/?" + params.toString())
+    apiFetch("/api/packages/?" + params.toString())
       .then(function (response) {
         return response.json().then(function (data) {
           if (!response.ok) throw new Error(data.error || "Could not load packages.");
@@ -83,3 +83,4 @@ export default function PackageCards({ query, category, minPrice, maxPrice, dura
     );
   });
 }
+import { apiFetch } from "../lib/api";

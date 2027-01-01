@@ -1,4 +1,5 @@
 import React from "react";
+import { apiFetch } from "./lib/api";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { pages } from "./pages";
@@ -127,7 +128,7 @@ function connectBookingForm() {
     };
 
     try {
-      const response = await fetch("/api/bookings/", {
+      const response = await apiFetch("/api/bookings/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -151,7 +152,7 @@ function addChatWidget() {
   document.body.appendChild(box);
   const panel=box.querySelector(".mv-chat-panel"), log=box.querySelector(".mv-chat-log");
   box.querySelector(".mv-chat-open").onclick=()=>panel.classList.toggle("open");
-  box.querySelector("form").onsubmit=async event=>{event.preventDefault();const input=event.currentTarget.querySelector("input"), message=input.value.trim();if(!message)return;const add=(text,kind)=>{const el=document.createElement("div");el.className=`mv-chat-msg mv-chat-${kind}`;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight};add(message,"user");input.value="";try{const response=await fetch("/api/chat/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Chat unavailable");add(data.answer,"bot")}catch(error){add(error.message+" Check that Django is running.","bot")}};
+  box.querySelector("form").onsubmit=async event=>{event.preventDefault();const input=event.currentTarget.querySelector("input"), message=input.value.trim();if(!message)return;const add=(text,kind)=>{const el=document.createElement("div");el.className=`mv-chat-msg mv-chat-${kind}`;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight};add(message,"user");input.value="";try{const response=await apiFetch("/api/chat/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Chat unavailable");add(data.answer,"bot")}catch(error){add(error.message+" Check that Django is running.","bot")}};
 }
 async function start() {
   if (!loadPage) {
