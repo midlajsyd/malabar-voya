@@ -1,0 +1,28 @@
+.mv-auth-page{min-height:100vh;padding:34px 18px 54px;background:linear-gradient(145deg,#fdf8f0,#edf4e9);color:#17331a;font-family:Arial,sans-serif}
+.mv-auth-brand{display:inline-block;margin:0 auto 36px;color:#fff;background:#0b5313;padding:12px 18px;border-radius:12px;text-decoration:none;font:700 1.2rem Georgia,serif}
+.mv-auth-brand span{color:#d4a24c}
+.mv-auth-card{width:min(100%,520px);margin:4vh auto 20px;padding:clamp(24px,5vw,42px);border:1px solid rgba(11,83,19,.14);border-radius:22px;background:#fff;box-shadow:0 18px 48px rgba(20,41,15,.1)}
+.mv-auth-eyebrow{color:#9a6d1c;font-size:.76rem;font-weight:700;letter-spacing:.14em}
+.mv-auth-card h1{margin:10px 0;color:#14351a;font:700 clamp(1.8rem,5vw,2.5rem)/1.12 Georgia,serif}
+.mv-auth-muted{color:#657267;line-height:1.65}
+.mv-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:24px 0 18px;padding:5px;border-radius:12px;background:#f0f4ed}
+.mv-auth-tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:#35513a;font:700 .9rem Arial,sans-serif;cursor:pointer}
+.mv-auth-tabs button.active{background:#fff;color:#0b5313;box-shadow:0 2px 8px #14290f12}
+.mv-auth-form{display:grid;gap:15px}
+.mv-auth-form label{display:grid;gap:7px;color:#17331a;font-weight:700}
+.mv-auth-form input{width:100%;min-height:48px;padding:11px 13px;border:1px solid #b9c7b7;border-radius:10px;background:#fff;color:#14290f;font:inherit}
+.mv-auth-form input:focus{outline:3px solid rgba(212,162,76,.3);border-color:#b98532}
+.mv-auth-primary,.mv-auth-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:#0b5313;color:#fff;text-decoration:none;font:700 .95rem Arial,sans-serif;cursor:pointer}
+.mv-auth-form .mv-auth-primary{width:100%;margin-top:6px}
+.mv-auth-secondary{background:#e9f0e8;color:#17331a}
+.mv-auth-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.mv-auth-message{margin:16px 0 0;color:#155724;line-height:1.5}
+.mv-auth-message.error{color:#9d2a2a}
+.mv-auth-back{display:block;width:max-content;margin:24px auto 0;color:#315438;font-weight:700;text-decoration:none}
+.mv-auth-saved-title{margin:30px 0 12px;color:#17331a;font:700 1.45rem Georgia,serif}
+.mv-auth-saved-list{display:grid;gap:9px}
+.mv-auth-saved-item{display:grid;gap:5px;padding:14px 16px;border:1px solid rgba(11,83,19,.14);border-radius:12px;color:#17331a;text-decoration:none}
+.mv-auth-saved-item:hover{border-color:#d4a24c;background:#fffdf8}
+.mv-auth-saved-item span{color:#657267;font-size:.88rem}
+.mv-auth-booking-item{display:grid;gap:5px;padding:14px 16px;border:1px solid rgba(11,83,19,.14);border-radius:12px;background:#fff}
+.mv-auth-booking-item span{color:#657267;font-size:.88rem}

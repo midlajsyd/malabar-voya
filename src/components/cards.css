@@ -1,5 +1,5 @@
 .travel-card-search{max-width:860px;margin:0 auto 28px;padding:18px;border:1px solid rgba(11,83,19,.14);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(20,41,15,.06)}
-.travel-search-form{display:flex;align-items:end;gap:12px}
+.travel-search-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px}
 .travel-search-field{flex:1;min-width:0}
 .travel-card-search label{display:block;margin:0 0 7px;font-weight:700;color:#17331a}
 .travel-card-search input,.travel-card-search select{width:100%;min-height:48px;padding:10px 14px;border:1px solid #b7c4b5;border-radius:10px;background:#fff;font:inherit}
@@ -8,8 +8,10 @@
 .travel-search-reset:hover{background:#0b5313;color:#fff}
 .travel-card-search-empty{margin:14px 0 0;color:#59645b}
 .travel-card-search-empty[hidden]{display:none}
+@media(max-width:900px){.travel-search-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.travel-card-search{padding:14px}
-.travel-search-form{align-items:stretch;flex-direction:column;gap:10px}
+.travel-search-form{grid-template-columns:1fr}
+.travel-search-form{align-items:stretch;gap:10px}
 .travel-search-reset{width:100%}
 }
 

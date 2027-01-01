@@ -2,10 +2,15 @@ import React from "react";
 import "./cards.css";
 
 // Search box. category കൊടുത്താൽ മാത്രം dropdown കാണിക്കും
-export default function CardSearch({ label, placeholder, query, setQuery, category, setCategory, found }) {
+export default function CardSearch({ label, placeholder, query, setQuery, category, setCategory, minPrice, setMinPrice, maxPrice, setMaxPrice, duration, setDuration, departureHub, setDepartureHub, visaStatus, setVisaStatus, found }) {
   function clear() {
     setQuery("");
     if (setCategory) setCategory("all");
+    if (setMinPrice) setMinPrice("");
+    if (setMaxPrice) setMaxPrice("");
+    if (setDuration) setDuration("all");
+    if (setDepartureHub) setDepartureHub("all");
+    if (setVisaStatus) setVisaStatus("all");
   }
 
   return (
@@ -24,6 +29,53 @@ export default function CardSearch({ label, placeholder, query, setQuery, catego
               <option value="kerala">Kerala · State</option>
               <option value="india">India · National</option>
               <option value="world">International</option>
+            </select>
+          </div>
+        )}
+        {setMinPrice && (
+          <div className="travel-search-field">
+            <label htmlFor="card-min-price">Minimum price (₹)</label>
+            <input id="card-min-price" type="number" min="0" step="500" value={minPrice} onChange={function (e) { setMinPrice(e.target.value); }} placeholder="Any" />
+          </div>
+        )}
+        {setMaxPrice && (
+          <div className="travel-search-field">
+            <label htmlFor="card-max-price">Maximum price (₹)</label>
+            <input id="card-max-price" type="number" min="0" step="500" value={maxPrice} onChange={function (e) { setMaxPrice(e.target.value); }} placeholder="Any" />
+          </div>
+        )}
+        {setDuration && (
+          <div className="travel-search-field">
+            <label htmlFor="card-duration">Trip length</label>
+            <select id="card-duration" value={duration} onChange={function (e) { setDuration(e.target.value); }}>
+              <option value="all">Any length</option>
+              <option value="short">Up to 4 days</option>
+              <option value="week">5–7 days</option>
+              <option value="long">8+ days</option>
+            </select>
+          </div>
+        )}
+        {setDepartureHub && (
+          <div className="travel-search-field">
+            <label htmlFor="card-departure-hub">Departure from Kerala</label>
+            <select id="card-departure-hub" value={departureHub} onChange={function (e) { setDepartureHub(e.target.value); }}>
+              <option value="all">Any hub</option>
+              <option value="COK">Kochi (COK)</option>
+              <option value="CCJ">Kozhikode (CCJ)</option>
+              <option value="CNN">Kannur (CNN)</option>
+              <option value="TRV">Thiruvananthapuram (TRV)</option>
+            </select>
+          </div>
+        )}
+        {setVisaStatus && (
+          <div className="travel-search-field">
+            <label htmlFor="card-visa-status">Visa status</label>
+            <select id="card-visa-status" value={visaStatus} onChange={function (e) { setVisaStatus(e.target.value); }}>
+              <option value="all">Any status</option>
+              <option value="not_required">Not Required</option>
+              <option value="visa_free">Visa-Free</option>
+              <option value="e_visa">E-Visa</option>
+              <option value="visa_assisted">Visa Assisted</option>
             </select>
           </div>
         )}

@@ -106,29 +106,39 @@ async function loadOriginalScripts(scripts) {
 }
 
 function connectBookingForm() {
-  var form = document.querySelector('form[action*="formspree"]');
+  const form = document.querySelector('form[action*="formspree"]');
   if (!form) return;
 
-  form.addEventListener("submit", function (event) {
-    event.preventDefault(); // stay on our site
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
 
-    var button = form.querySelector('button[type="submit"]');
-    if (button) button.disabled = true; // stop double clicks
+    const fields = Object.fromEntries(new FormData(form).entries());
+    const notes = [fields.message, fields.destination && `Destination: ${fields.destination}`, fields.service && `Service: ${fields.service}`].filter(Boolean);
+    const payload = {
+      name: String(fields.name || "").trim(),
+      email: String(fields.email || "").trim(),
+      phone: String(fields.phone || "").trim(),
+      package: String(fields.package || fields.destination || "Custom trip enquiry").trim(),
+      travel_date: fields.travel_date || "",
+      travellers: Number(fields.travellers || 1),
+      message: notes.join("\n\n"),
+    };
 
-    // send the form to Formspree in the background
-    fetch(form.action, {
-      method: "POST",
-      body: new FormData(form),
-      headers: { Accept: "application/json" }
-    })
-      .then(function (response) {
-        if (!response.ok) throw new Error("Send failed");
-        form.innerHTML = '<p role="status">Thanks! Your enquiry was received.</p>';
-      })
-      .catch(function () {
-        window.alert("Could not send. Please try again.");
-        if (button) button.disabled = false;
+    try {
+      const response = await fetch("/api/bookings/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save the enquiry.");
+      form.innerHTML = '<p role="status">Thanks! Your enquiry was saved. Our team will contact you shortly.</p>';
+    } catch (error) {
+      window.alert(error.message || "Could not send. Please try again.");
+      if (button) button.disabled = false;
+    }
   });
 }
 
@@ -169,7 +179,7 @@ async function start() {
     document.head.appendChild(mobileHero);
   }
   flushSync(() => root.render(<Page />));
-  connectBookingForm();
+  if (pageName === "login") connectBookingForm();
   if (!import.meta.env.PROD) addChatWidget(); // local only
   if (pageName === "gellary") {
     enableGalleryLightbox();

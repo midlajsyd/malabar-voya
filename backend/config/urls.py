@@ -1,8 +1,40 @@
 from django.urls import path
-from api.views import health, booking_enquiry, rag_chat
+from api.views import (
+    EmailTokenObtainPairView,
+    TokenRefreshView,
+    booking_enquiry,
+    current_user,
+    create_booking,
+    health,
+    package_detail,
+    package_list,
+    pricing_quote,
+    stripe_create_checkout,
+    stripe_confirm_checkout,
+    stripe_webhook,
+    my_bookings,
+    rag_chat,
+    register,
+    remove_wishlist_item,
+    wishlist,
+)
 
 urlpatterns = [
     path("api/health/", health),
+    path("api/packages/", package_list),
+    path("api/packages/<slug:slug>/", package_detail),
+    path("api/pricing/quote/", pricing_quote),
+    path("api/auth/register/", register),
+    path("api/auth/token/", EmailTokenObtainPairView.as_view()),
+    path("api/auth/token/refresh/", TokenRefreshView.as_view()),
+    path("api/auth/me/", current_user),
+    path("api/wishlist/", wishlist),
+    path("api/wishlist/<slug:slug>/", remove_wishlist_item),
     path("api/bookings/", booking_enquiry),
+    path("api/bookings/create/", create_booking),
+    path("api/bookings/mine/", my_bookings),
+    path("api/bookings/<int:booking_id>/stripe-checkout/", stripe_create_checkout),
+    path("api/payments/stripe/confirm/", stripe_confirm_checkout),
+    path("api/payments/stripe/webhook/", stripe_webhook),
     path("api/chat/", rag_chat),
 ]
