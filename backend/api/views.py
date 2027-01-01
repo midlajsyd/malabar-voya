@@ -1,4 +1,5 @@
 import json
+from difflib import get_close_matches
 import hashlib
 import hmac
 import base64
@@ -467,6 +468,9 @@ def retrieve(query, limit=3):
     for doc in KNOWLEDGE:
         words = set(re.findall(r"[a-z0-9]+", (doc["title"] + " " + doc["text"]).lower()))
         score = len(terms & words)
+        for term in terms - words:
+            if len(term) >= 4 and get_close_matches(term, words, n=1, cutoff=0.78):
+                score += 1
         if score:
             ranked.append((score, doc))
     return [doc for _, doc in sorted(ranked, key=lambda item: item[0], reverse=True)[:limit]]

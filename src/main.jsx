@@ -181,7 +181,7 @@ async function start() {
   }
   flushSync(() => root.render(<Page />));
   if (pageName === "login") connectBookingForm();
-  if (!import.meta.env.PROD) addChatWidget(); // local only
+  addChatWidget();
   if (pageName === "gellary") {
     enableGalleryLightbox();
   } else if (pageName === "about") {
