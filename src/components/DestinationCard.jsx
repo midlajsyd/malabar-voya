@@ -1,4 +1,5 @@
 import React from "react";
+import "./cards.css";
 
 // ഒരു destination card
 export default function DestinationCard({ card, saved, onSave, hidden }) {
