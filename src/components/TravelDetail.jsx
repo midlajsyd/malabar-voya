@@ -91,7 +91,7 @@ export function DestinationDetail({ slug }) {
 export function PackageDetail({ slug }) {
   const [trip, setTrip] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState(""); const [retryCount, setRetryCount] = useState(0);
   const [guests, setGuests] = useState(1);
   const [departureHub, setDepartureHub] = useState("");
   const [couponCode, setCouponCode] = useState("");
@@ -109,17 +109,17 @@ export function PackageDetail({ slug }) {
 
   useEffect(() => {
     let cancelled = false;
-    apiFetch(`/api/packages/${encodeURIComponent(slug)}/`)
+    setLoading(true); setError(""); apiFetch(`/api/packages/${encodeURIComponent(slug)}/`)
       .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Could not load this package.");
+        const data = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(data?.detail || data?.error || (response.status === 404 ? `Package "${slug}" was not found (404).` : `API error (${response.status}): Could not load this package.`));
         return data;
       })
       .then((data) => { if (!cancelled) setTrip(data); })
-      .catch(() => { if (!cancelled) setError(true); })
+      .catch((err) => { if (!cancelled) { const msg = err?.message || ""; const isNetwork = err?.name === "TypeError" || /failed to fetch|networkerror|load failed|cors/i.test(msg); setError(isNetwork ? `Network, CORS, or server cold-start error: ${msg || "Unable to reach the API."} Please retry in a moment.` : (msg || "Could not load this package.")); } })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [slug]);
+  }, [slug, retryCount]);
 
   useEffect(() => {
     if (trip?.departure_hubs?.length && !departureHub) setDepartureHub(trip.departure_hubs[0]);
@@ -226,7 +226,7 @@ export function PackageDetail({ slug }) {
   }
 
   if (loading) return <><SiteNav/><main className="detail-empty"><h1>Loading package…</h1></main></>;
-  if (error || !trip) return <><SiteNav/><main className="detail-empty"><h1>Could not load this package</h1><p>Make sure Django is running, then try again.</p><a href="/packages">See packages</a></main></>;
+  if (error || !trip) return <><SiteNav/><main className="detail-empty"><h1>Could not load this package</h1><p role="alert">{error || "Package details were not returned by the API."}</p><button className="detail-button" type="button" onClick={() => setRetryCount((count) => count + 1)}>Retry</button><a href="/packages">See packages</a></main></>;
   return <>
     <DetailScrollAnimation/>
     <SiteNav/>
