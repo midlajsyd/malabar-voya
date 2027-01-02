@@ -94,35 +94,79 @@ export default function HomeScrollAnimations() {
       const about = scope.querySelector(".about-preview");
       if (about) {
         const isMobile = window.innerWidth < 768;
-        const aboutItems = about.querySelectorAll(".waypoint, h2, p, .btn-book");
+        const waypoint = about.querySelector(".waypoint");
+        const aboutTitle = about.querySelector("h2");
+        const aboutCopy = about.querySelector("p");
+        const aboutBtn = about.querySelector(".btn-book");
         const aboutBox = about.querySelector(".about-img-box");
         const aboutImg = about.querySelector(".about-img-box img");
 
-        if (aboutItems.length) {
-          gsap.fromTo(aboutItems, { autoAlpha: 0, y: 36 }, {
-            autoAlpha: 1,
-            y: 0,
-            ease: "power2.out",
-            stagger: 0.12,
-            scrollTrigger: { trigger: about, start: "top 85%", end: "top 45%", scrub: 1 },
-          });
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: about,
+            start: "top 95%",
+            end: "top 20%",
+            scrub: 1.2,
+          },
+        });
+
+        if (waypoint) {
+          tl.fromTo(waypoint, { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, ease: "power2.out" }, 0);
         }
-        if (aboutBox && aboutImg) {
-          gsap.fromTo(aboutBox, { autoAlpha: 0, x: isMobile ? 0 : 40, y: isMobile ? 28 : 0, scale: 0.96 }, {
-            autoAlpha: 1,
-            x: 0,
-            y: 0,
-            scale: 1,
-            ease: "power2.out",
-            scrollTrigger: { trigger: about, start: "top 85%", end: "top 40%", scrub: 1 },
-          });
-          gsap.fromTo(aboutImg, { scale: 1.12 }, {
-            scale: 1,
-            ease: "none",
-            scrollTrigger: { trigger: about, start: "top bottom", end: "bottom top", scrub: true },
-          });
+        if (aboutTitle) {
+          tl.fromTo(aboutTitle, { autoAlpha: 0, y: 80, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, ease: "power3.out" }, 0.08);
+        }
+        if (aboutCopy) {
+          tl.fromTo(aboutCopy, { autoAlpha: 0, y: 55 }, { autoAlpha: 1, y: 0, ease: "power2.out" }, 0.22);
+        }
+        if (aboutBtn) {
+          tl.fromTo(aboutBtn, { autoAlpha: 0, y: 38, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, ease: "power2.out" }, 0.34);
+        }
+        if (aboutBox) {
+          tl.fromTo(
+            aboutBox,
+            { autoAlpha: 0, y: isMobile ? 64 : 80, x: isMobile ? 0 : 48, scale: 0.88 },
+            { autoAlpha: 1, y: 0, x: 0, scale: 1, ease: "power3.out" },
+            0.05
+          );
+        }
+        if (aboutImg) {
+          gsap.fromTo(
+            aboutImg,
+            { scale: 1.32, yPercent: -14 },
+            {
+              scale: 1.04,
+              yPercent: 14,
+              ease: "none",
+              scrollTrigger: {
+                trigger: about,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
         }
       }
+
+      // Subtle depth parallax on destination & package card photos while scrolling
+      scope.querySelectorAll(".travel-card img, .package-media img").forEach((img) => {
+        gsap.fromTo(
+          img,
+          { scale: 1.18, yPercent: -8 },
+          {
+            scale: 1.04,
+            yPercent: 8,
+            ease: "none",
+            scrollTrigger: {
+              trigger: img.closest(".travel-card, .package-card") || img,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+            },
+          }
+        );
+      });
     }, scope);
 
     return () => { context.revert(); countObserver.disconnect(); };
