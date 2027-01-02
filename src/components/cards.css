@@ -19,3 +19,5 @@
 .destination-wishlist,.destination-map-link{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-height:32px;margin:0;padding:5px 10px;border:1px solid rgba(255,255,255,.78);border-radius:999px;background:rgba(10,30,16,.78);color:#fff;text-decoration:none;font:600 .72rem/1.15 Arial,sans-serif;white-space:nowrap;cursor:pointer}
 .destination-wishlist[aria-pressed=true]{background:#d4a24c;color:#17331a;border-color:#d4a24c}
 .destination-map-link:hover,.destination-wishlist:hover{background:#fff;color:#17331a}
+.destination-map-link{color:#fff!important;text-decoration:none!important}
+.destination-map-link:hover{color:#17331a!important}
