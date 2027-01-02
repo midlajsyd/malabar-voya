@@ -1,2 +1,4 @@
 nav.nav .nav-link { color: #fff !important; }
 nav.nav .nav-link:hover { color: #d4a24c !important; }
+.navbar-toggler { border-color: rgba(255,255,255,.45) !important; }
+.navbar-toggler-icon { filter: brightness(0) invert(1); }
