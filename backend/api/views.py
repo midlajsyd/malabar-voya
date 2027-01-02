@@ -445,22 +445,33 @@ def booking_enquiry(request):
     )
     return JsonResponse({"ok": True, "id": enquiry.pk, "message": "Enquiry received."}, status=201)
 
-KNOWLEDGE = [
-    {"title": "Munnar & Wayanad Escape", "text": "5 days / 4 nights. Tea gardens to rainforest trails. Includes hotel stay with breakfast, private cab and transfers, guided plantation visit and trekking. From ₹14,999 per person.", "url": "/package/munnar-wayanad-escape"},
-    {"title": "Backwaters & Beaches", "text": "4 days / 3 nights. Alleppey houseboat to Kovalam shore. Includes overnight houseboat cruise, beach resort stay and all meals. From ₹12,499 per person.", "url": "/package/backwaters-beaches"},
-    {"title": "Kerala Grand Tour", "text": "7 days / 6 nights. Munnar, Thekkady, Alleppey and Kovalam. Includes hotels across all four stops, Periyar wildlife safari and dedicated travel manager. From ₹27,999 per person.", "url": "/package/kerala-grand-tour"},
-    {"title": "Golden Triangle Tour", "text": "6 days / 5 nights. Delhi, Agra and Jaipur. Includes sunrise Taj Mahal visit, heritage hotel stays and AC coach between cities. From ₹22,499 per person.", "url": "/package/golden-triangle-tour"},
-    {"title": "Bali Honeymoon Special", "text": "6 days / 5 nights. Ubud rice terraces to Seminyak beach. Includes private villa with pool, candlelight dinner, airport transfers and visa help. From ₹64,999 per person.", "url": "/package/bali-honeymoon-special"},
-    {"title": "Maldives Overwater Getaway", "text": "4 days / 3 nights. Private lagoon-view villa stay. Includes overwater villa, daily breakfast, speedboat transfers and snorkelling session. From ₹89,999 per person.", "url": "/package/maldives-overwater-getaway"},
-    {"title": "Malabar Heritage & Theyyam", "text": "3 days / 2 nights. Kozhikode, Thalassery and Kannur heritage route with a scheduled Theyyam cultural experience, Malayalam-speaking guide and Malabari food stops. From ₹12,999 per person.", "url": "/package/malabar-heritage-theyyam"},
-    {"title": "Wayanad Forest & Waterfalls", "text": "4 days / 3 nights. Hill resort stay, guided nature walk and waterfall visit, with Malayalam-speaking guide and Kerala food available. From ₹14,999 per person.", "url": "/package/wayanad-forest-waterfalls"},
-    {"title": "Goa Coast Break", "text": "4 days / 3 nights. Old Goa, Panaji and North Goa beaches with a heritage walk and beach day. From ₹19,999 per person.", "url": "/package/goa-coast-break"},
-    {"title": "Kashmir Valley Escape", "text": "6 days / 5 nights. Srinagar, Gulmarg and Pahalgam with valley stays and scenic day trips. From ₹45,999 per person.", "url": "/package/kashmir-valley-escape"},
-    {"title": "Himachal Mountain Retreat", "text": "5 days / 4 nights. Shimla, Kullu and Manali with mountain-view stays, local sightseeing and scenic road transfers. From ₹32,999 per person.", "url": "/package/himachal-mountain-retreat"},
-    {"title": "Rajasthan Royal Circuit", "text": "7 days / 6 nights. Jaipur, Jodhpur and Udaipur with heritage stays, fort visits and intercity transfers. From ₹38,999 per person.", "url": "/package/rajasthan-royal-circuit"},
-    {"title": "Dubai City & Desert", "text": "5 days / 4 nights. Dubai city, desert safari and marina with visa assistance. From ₹57,999 per person.", "url": "/package/dubai-city-desert"},
+STATIC_KNOWLEDGE = [
     {"title": "Booking and custom trips", "text": "Choose a package and send an enquiry with travel date and traveller count. The travel team contacts you to confirm details. Packages can be adjusted; ask the team through the contact form. Cancellation or change options depend on the booking; contact the team.", "url": "/packages"},
 ]
+
+def _build_knowledge_docs():
+    docs = list(STATIC_KNOWLEDGE)
+    for pkg in TravelPackage.objects.filter(is_active=True).order_by("id"):
+        parts = [f"{pkg.get_scope_display()} package. {pkg.days} days / {pkg.nights} nights."]
+        if pkg.route:
+            parts.append(pkg.route)
+        parts.append(f"From ₹{pkg.price_inr:,} per person.")
+        if pkg.inclusions:
+            parts.append(f"Includes: {', '.join(pkg.inclusions)}.")
+        if pkg.features:
+            parts.append(f"Features: {', '.join(pkg.features)}.")
+        if pkg.kerala_food_available:
+            parts.append("Kerala food available.")
+        if pkg.malayalam_guide_available:
+            parts.append("Malayalam-speaking guide available.")
+        if pkg.visa_status != "not_required":
+            parts.append(f"Visa: {pkg.get_visa_status_display()}.")
+        docs.append({
+            "title": pkg.title,
+            "text": " ".join(parts),
+            "url": f"/package/{pkg.slug}",
+        })
+    return docs
 
 def retrieve(query, limit=3):
     aliases = {
@@ -482,7 +493,7 @@ def retrieve(query, limit=3):
             normalized_query += f" {english}"
     terms = set(re.findall(r"[a-z0-9]+", normalized_query))
     ranked = []
-    for doc in KNOWLEDGE:
+    for doc in _build_knowledge_docs():
         words = set(re.findall(r"[a-z0-9]+", (doc["title"] + " " + doc["text"]).lower()))
         score = len(terms & words)
         for term in terms - words:
@@ -532,7 +543,7 @@ def rag_chat(request):
             answer = "ക്ഷമിക്കണം, ഈ വിവരമിപ്പോൾ ഞങ്ങളുടെ യാത്രാ വിവരങ്ങളിൽ കണ്ടെത്താനായില്ല. യാത്രാ തീയതി, ആളുകളുടെ എണ്ണം, ഇഷ്ടമുള്ള സ്ഥലം എന്നിവ പറഞ്ഞാൽ ലഭ്യമായ പാക്കേജുകൾ നോക്കാൻ സഹായിക്കാം. അല്ലെങ്കിൽ Contact പേജിലൂടെ ഞങ്ങളുടെ ടീമിനോട് ചോദിക്കൂ."
         else:
             answer = "Sorry, I’m here to help with Malabar Voyages, our destinations, packages, and trip planning. I don’t have reliable information about that topic. Tell me where you’d like to travel, your dates, or what kind of trip you prefer, and I’ll help you find a suitable package."
-        return JsonResponse({"answer": answer, "sources": ["/contact"]})
+        return JsonResponse({"answer": answer, "sources": ["/contact"], "matched": False})
     wants_plan = any(word in normalized for word in ("plan", "itinerary", "schedule", "route", "പ്ലാൻ", "പ്ലാന്", "യാത്രാ പദ്ധതി", "യാത്ര പ്ലാൻ", "ദിവസത്തെ യാത്ര"))
     if wants_plan and len(docs) == 1 and docs[0]["url"].startswith("/package/"):
         answer = f"Here is a simple draft based on the listed package: {docs[0]['title']}.\n\n{docs[0]['text']}\n\nUse the package page to review its itinerary and inclusions. This is a starting plan; please confirm dates and availability with our team."
@@ -540,4 +551,4 @@ def rag_chat(request):
             answer = f"ഈ പാക്കേജിൽ നൽകിയ വിവരങ്ങൾ അടിസ്ഥാനമാക്കിയുള്ള ഒരു ലളിതമായ യാത്രാ രൂപരേഖ: {docs[0]['title']}\n\n{docs[0]['text']}\n\nപാക്കേജ് പേജിൽ ദിവസേനയുള്ള യാത്രാവിവരവും ഉൾപ്പെടുന്ന സൗകര്യങ്ങളും നോക്കാം. തീയതിയും ലഭ്യതയും ഞങ്ങളുടെ ടീമുമായി ഉറപ്പാക്കണം."
     else:
         answer = "\n\n".join(f"{doc['title']}: {doc['text']}" for doc in docs)
-    return JsonResponse({"answer": answer, "sources": [doc["url"] for doc in docs]})
+    return JsonResponse({"answer": answer, "sources": [doc["url"] for doc in docs], "matched": True})
