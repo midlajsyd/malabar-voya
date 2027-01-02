@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiFetch } from "../lib/api";
 import "./packageBadges.css";
 
 function isMatch(item, query) {
@@ -9,46 +10,70 @@ function isMatch(item, query) {
 export default function PackageCards({ query, category, minPrice, maxPrice, duration, departureHub, visaStatus }) {
   var [packages, setPackages] = useState([]);
   var [loading, setLoading] = useState(true);
-  var [loadFailed, setLoadFailed] = useState(false);
+  var [errorMsg, setErrorMsg] = useState("");
+  var [retryCount, setRetryCount] = useState(0);
 
   useEffect(function () {
     var cancelled = false;
-    var params = new URLSearchParams();
-    if (query.trim()) params.set("search", query.trim());
-    if (category && category !== "all") params.set("scope", category);
-    if (minPrice) params.set("min_price", minPrice);
-    if (maxPrice) params.set("max_price", maxPrice);
-    if (duration === "short") params.set("max_days", "4");
-    if (duration === "week") { params.set("min_days", "5"); params.set("max_days", "7"); }
-    if (duration === "long") params.set("min_days", "8");
-    if (departureHub && departureHub !== "all") params.set("departure_hub", departureHub);
-    if (visaStatus && visaStatus !== "all") params.set("visa_status", visaStatus);
+    var hasMin = minPrice !== "" && minPrice != null;
+    var hasMax = maxPrice !== "" && maxPrice != null;
 
-    setLoading(true);
-    setLoadFailed(false);
-    apiFetch("/api/packages/?" + params.toString())
-      .then(function (response) {
-        return response.json().then(function (data) {
-          if (!response.ok) throw new Error(data.error || "Could not load packages.");
-          return data;
+    if (hasMin && hasMax && Number(minPrice) > Number(maxPrice)) {
+      setLoading(false);
+      setErrorMsg("Minimum price can't be higher than maximum price.");
+      return function () { cancelled = true; };
+    }
+
+    var timer = window.setTimeout(function () {
+      var params = new URLSearchParams();
+      if (query && query.trim()) params.set("search", query.trim());
+      if (category && category !== "all") params.set("scope", category);
+      if (hasMin && Number(minPrice) >= 0) params.set("min_price", String(Math.floor(Number(minPrice))));
+      if (hasMax && Number(maxPrice) >= 0) params.set("max_price", String(Math.floor(Number(maxPrice))));
+      if (duration === "short") params.set("max_days", "4");
+      if (duration === "week") { params.set("min_days", "5"); params.set("max_days", "7"); }
+      if (duration === "long") params.set("min_days", "8");
+      if (departureHub && departureHub !== "all") params.set("departure_hub", departureHub);
+      if (visaStatus && visaStatus !== "all") params.set("visa_status", visaStatus);
+
+      setLoading(true);
+      setErrorMsg("");
+      apiFetch("/api/packages/?" + params.toString())
+        .then(function (response) {
+          return response.json().catch(function () { return null; }).then(function (data) {
+            if (!response.ok) {
+              throw new Error((data && (data.error || data.detail)) || "Could not load packages (" + response.status + ").");
+            }
+            return data;
+          });
+        })
+        .then(function (data) {
+          if (!cancelled) setPackages(Array.isArray(data && data.results) ? data.results : []);
+        })
+        .catch(function (err) {
+          if (!cancelled) setErrorMsg((err && err.message) || "Could not load trips. Please try again.");
+        })
+        .finally(function () {
+          if (!cancelled) setLoading(false);
         });
-      })
-      .then(function (data) {
-        if (!cancelled) setPackages(Array.isArray(data.results) ? data.results : []);
-      })
-      .catch(function () {
-        if (!cancelled) setLoadFailed(true);
-      })
-      .finally(function () {
-        if (!cancelled) setLoading(false);
-      });
+    }, 250);
 
-    return function () { cancelled = true; };
-  }, [query, category, minPrice, maxPrice, duration, departureHub, visaStatus]);
+    return function () {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query, category, minPrice, maxPrice, duration, departureHub, visaStatus, retryCount]);
 
   if (loading) return <p className="col-12" role="status">Finding trips for you…</p>;
-  if (loadFailed) return <p className="col-12" role="alert">Could not load trips. Please make sure Django is running and try again.</p>;
-  if (!packages.length) return <p className="col-12" role="status">No matching trips. Try changing your filters.</p>;
+  if (errorMsg) {
+    return (
+      <div className="col-12" role="alert">
+        <p className="mb-2">{errorMsg}</p>
+        <button type="button" className="btn btn-sm btn-outline-success rounded-pill px-3" onClick={function () { setRetryCount(function (c) { return c + 1; }); }}>Retry</button>
+      </div>
+    );
+  }
+  if (!packages.length) return <p className="col-12" role="status">No matching trips. Try clearing or loosening your filters.</p>;
 
   return packages.map(function (item) {
     var features = (item.features || []).map(function (feature, index) {
@@ -83,4 +108,3 @@ export default function PackageCards({ query, category, minPrice, maxPrice, dura
     );
   });
 }
-import { apiFetch } from "../lib/api";
