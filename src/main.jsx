@@ -75,12 +75,27 @@ function improveBookingForm() {
 
 function enableAboutMotion() {
   const section = document.querySelector(".about-section");
-  if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const style = document.createElement("style");
-  style.textContent = `.about-section .about-content,.about-section .about-visual{opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1)}.about-section.is-in-view .about-content,.about-section.is-in-view .about-visual{opacity:1;transform:translateY(0)}.about-section .about-img-main{transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .7s}.about-section.is-in-view .about-img-main{transform:rotateY(-12deg) rotateX(4deg) translateZ(64px);filter:saturate(1.08)}.about-section .about-img-small{transition:transform .8s cubic-bezier(.2,.7,.2,1)}.about-section.is-in-view .about-img-small{transform:rotateY(16deg) rotateX(-4deg) translateZ(110px)}@media(max-width:767px){.about-section .about-visual{min-height:410px}.about-section .about-img-main{height:330px}.about-section .about-img-small{height:190px}}@media(prefers-reduced-motion:reduce){.about-section .about-content,.about-section .about-visual{opacity:1;transform:none;transition:none}}`;
-  document.head.appendChild(style);
-  const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("is-in-view"); observer.unobserve(entry.target); } }), { threshold: .18 });
-  observer.observe(section);
+  const gsap = window.gsap;
+  const ScrollTrigger = window.ScrollTrigger;
+  if (!section || !gsap || !ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: section, start: "top 80%", end: "top 30%", scrub: 1 }
+    });
+    tl.from(section.querySelector(".about-content"), { opacity: 0, y: 60 });
+    tl.from(section.querySelector(".about-visual"), { opacity: 0, x: 60 }, 0.1);
+    const countUp = (el) => {
+      const obj = { value: 0 };
+      gsap.to(obj, {
+        value: Number(el.textContent),
+        duration: 1.5,
+        scrollTrigger: { trigger: el, start: "top 85%" },
+        onUpdate: () => { el.textContent = Math.round(obj.value); }
+      });
+    };
+    section.querySelectorAll(".about-num").forEach(countUp);
+  });
 }
 
 async function loadOriginalScripts(scripts) {
