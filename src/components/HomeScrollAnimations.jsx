@@ -64,7 +64,7 @@ export default function HomeScrollAnimations() {
         });
       }
       const sections = scope.querySelectorAll(
-        ".about-preview, .destinations-preview, .packages-preview, .testi-bento"
+        ".destinations-preview, .packages-preview, .testi-bento"
       );
       sections.forEach((section) => {
         const heading = section.querySelector("h2");
@@ -91,6 +91,38 @@ export default function HomeScrollAnimations() {
           });
         }
       });
+      const about = scope.querySelector(".about-preview");
+      if (about) {
+        const isMobile = window.innerWidth < 768;
+        const aboutItems = about.querySelectorAll(".waypoint, h2, p, .btn-book");
+        const aboutBox = about.querySelector(".about-img-box");
+        const aboutImg = about.querySelector(".about-img-box img");
+
+        if (aboutItems.length) {
+          gsap.fromTo(aboutItems, { autoAlpha: 0, y: 36 }, {
+            autoAlpha: 1,
+            y: 0,
+            ease: "power2.out",
+            stagger: 0.12,
+            scrollTrigger: { trigger: about, start: "top 85%", end: "top 45%", scrub: 1 },
+          });
+        }
+        if (aboutBox && aboutImg) {
+          gsap.fromTo(aboutBox, { autoAlpha: 0, x: isMobile ? 0 : 40, y: isMobile ? 28 : 0, scale: 0.96 }, {
+            autoAlpha: 1,
+            x: 0,
+            y: 0,
+            scale: 1,
+            ease: "power2.out",
+            scrollTrigger: { trigger: about, start: "top 85%", end: "top 40%", scrub: 1 },
+          });
+          gsap.fromTo(aboutImg, { scale: 1.12 }, {
+            scale: 1,
+            ease: "none",
+            scrollTrigger: { trigger: about, start: "top bottom", end: "bottom top", scrub: true },
+          });
+        }
+      }
     }, scope);
 
     return () => { context.revert(); countObserver.disconnect(); };
